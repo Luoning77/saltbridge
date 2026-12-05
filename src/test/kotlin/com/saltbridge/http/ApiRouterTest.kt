@@ -78,7 +78,7 @@ class ApiRouterTest {
         override fun pluginVersion(): String = "0.1.0"
         override fun hostVersion(): String = "1.19.2"
         override fun hostChannel(): String = "Steam"
-        override fun compiledApiVersion(): String = "0.1.0-dev23"
+        override fun compiledApiVersion(): String = "0.1.0-dev25"
         override fun snapshot(): Snapshot? {
             snapshotReads++
             return snapshotValue
@@ -271,7 +271,7 @@ class ApiRouterTest {
         assertTrue(control["seek"].asBoolean)
         assertTrue(json.getAsJsonObject("permissions")["libraryRead"].asBoolean)
         assertEquals(8, json.getAsJsonObject("limits")["httpWorkers"].asInt)
-        assertEquals("0.1.0-dev23", json.getAsJsonObject("host")["compiledApiVersion"].asString)
+        assertEquals("0.1.0-dev25", json.getAsJsonObject("host")["compiledApiVersion"].asString)
     }
 
     @Test

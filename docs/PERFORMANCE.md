@@ -21,7 +21,7 @@
 
 ## 本地曲库能力
 
-当前依赖 Workshop API `0.1.0-dev23` 的 `Library` 包含：
+当前依赖 Workshop API `0.1.0-dev25` 的 `Library` 包含：
 
 - `getAllTracks()`：一次读取 Salt Player 已导入的完整曲库。
 - `getTracks(afterId, limit)`：按歌曲 ID 游标分页读取，适合游戏内列表。

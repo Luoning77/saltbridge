@@ -4,6 +4,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号采用“年.大版本.构建次数”，规则与当前版本统一维护在 [version.properties](version.properties)。
 
+## [未发布]
+
+- 依赖升级到 SPW Workshop API `0.1.0-dev25`，打包插件同步到 `0.1.0-dev25`。
+- 启用时主动查询一次播放状态，补上宿主不会重放的状态回调；宿主低于 1.20.0 时跳过，行为与之前一致。
+- 版本号改为构建按 `YY.MM.GitHash` 生成并写入 `version.properties`（不再手工维护，也不纳入版本控制）；文档不再写死版本号，发布前由 `verifyVersionConsistency` 校验。
+
 ## [26.1.1] - 2026-10-28
 
 - 新增本地曲库分页接口 `/api/v1/library/tracks`，带认证、权限检查和有界后台缓存。

@@ -165,6 +165,8 @@ class BridgeCore(
                 "java=${System.getProperty("java.version")} os=${System.getProperty("os.name")} " +
                 "pollMs=$pollIntervalMs",
         )
+        // 宿主不会重放启用时的播放状态回调，先主动查一次；放轮询线程，不占宿主 UI 线程
+        poller.execute { seedIsPlaying() }
         poller.scheduleWithFixedDelay(
             {
                 if (!alive.get()) return@scheduleWithFixedDelay
@@ -275,6 +277,17 @@ class BridgeCore(
     }
 
     // --- 轮询 ---
+
+    private fun seedIsPlaying() {
+        if (!alive.get()) return
+        val value = hostPort.currentIsPlaying()
+        log.line("host.isPlayingProbe", "value=${value ?: "unavailable"}")
+        if (value == null) return
+        submit {
+            engine.onInput(Input.IsPlayingSeeded(value))
+            publish()
+        }
+    }
 
     private fun pollOnce() {
         val token = engine.nextPollToken()
@@ -515,7 +528,7 @@ class BridgeCore(
     }
 
     private companion object {
-        const val COMPILED_API_VERSION = "0.1.0-dev23"
+        const val COMPILED_API_VERSION = "0.1.0-dev25"
         const val PERMISSION_CACHE_MS = 2_000L
     }
 }

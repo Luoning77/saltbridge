@@ -7,6 +7,9 @@
 token.txt
 *.spmod
 
+# 构建生成的版本文件（记录 HEAD 状态，提交后即过期）
+/version.properties
+
 # 构建与编辑器文件
 .gradle/
 .kotlin/

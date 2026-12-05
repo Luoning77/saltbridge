@@ -6,7 +6,7 @@
 
 **为桌面应用提供 Salt Player 的本地曲库列表、播放状态、歌词、封面与播放控制接口**
 
-![version](https://img.shields.io/badge/version-26.1.1-blue) ![protocol](https://img.shields.io/badge/protocol-v1.0-green) ![platform](https://img.shields.io/badge/platform-Windows%2011-lightgrey) ![host](https://img.shields.io/badge/SPW-%E2%89%A51.19.0-orange)
+![version](https://img.shields.io/github/v/release/Luoning77/saltbridge?label=version) ![protocol](https://img.shields.io/badge/protocol-v1.0-green) ![platform](https://img.shields.io/badge/platform-Windows%2011-lightgrey) ![host](https://img.shields.io/badge/SPW-%E2%89%A51.19.0-orange)
 
 [English](README_en.md) ｜ 简体中文
 
@@ -35,7 +35,7 @@ git clone https://github.com/Luoning77/saltbridge.git
 cd saltbridge
 ./gradlew plugin
 
-# 产物在 build/libs/plugin-com.saltbridge-26.1.1.spmod
+# 产物在 build/libs/plugin-com.saltbridge-<version>.spmod
 # 导入 Salt Player → 模组管理 → 本地导入 → 启用 → 只勾「曲库读取」
 ```
 
@@ -61,11 +61,13 @@ curl -H "Authorization: Bearer sb_你的令牌" http://127.0.0.1:8737/api/v1/sta
 | Gradle（构建时） | 9.8.0 | Wrapper 自带 |
 | 客户端（运行时） | 任意 | 任何能发 HTTP 请求的应用 |
 
+> 播放状态的主动查询（`Playback.isPlaying()`）需要 Salt Player ≥ 1.20.0。更早的宿主上插件照常运行，只是启用后要等宿主回调才会知道播放状态。
+
 ### 安装途径
 
 **方式一：下载 .spmod（推荐）**
 
-从 [Releases](../../releases) 下载 `plugin-com.saltbridge-26.1.1.spmod`，在 Salt Player「模组管理」中本地导入。
+从 [Releases](../../releases) 下载 `plugin-com.saltbridge-<version>.spmod`，在 Salt Player「模组管理」中本地导入。
 
 **方式二：源码构建**
 
@@ -166,7 +168,9 @@ A：编辑插件数据目录下的 `config.json`，修改 `http.port`（默认 8
 
 ## 版本管理
 
-版本号和完整命名规则统一放在 [version.properties](version.properties)。修改其中的 `version` 值即可，构建和发布流程自动读取；发布标签需与文件一致，例如 `v26.1.1`。
+版本号由构建按 `YY.MM.GitHash` 生成，不手工维护：`YY.MM` 是构建当天的年月，`GitHash` 是当前提交前 7 位。同一个月内重复构建版本号不变，跨月重建会得到新的年月段。
+
+构建把结果写进 `version.properties`，发布流程只读取该文件；该文件不纳入版本控制。发布标签必须等于 `v` 加版本号（形如 `v<YY>.<MM>.<GitHash>`），并且要在发布当月打好，否则 CI 会因标签与版本号不一致而失败。发布前可用 `./gradlew verifyVersionConsistency` 检查文档没有写死版本号。
 
 ## 贡献
 
@@ -182,4 +186,4 @@ Copyright 2026 Luoning77 and SaltBridge contributors.
 
 ---
 
-> 最近更新：2026-10-28 ｜ 版本 26.1.1 ｜ 协议 v1.0
+> 最近更新：2026-12-05 ｜ 协议 v1.0 ｜ 版本号由构建生成（YY.MM.GitHash）

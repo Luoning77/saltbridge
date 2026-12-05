@@ -18,6 +18,9 @@ data class PollToken(
 sealed interface Input {
     data class HostStateChanged(val state: HostState) : Input
     data class IsPlayingChanged(val isPlaying: Boolean) : Input
+
+    /** 启用时主动查询到的播放状态：只用来补未知的初始值，不覆盖回调结论。 */
+    data class IsPlayingSeeded(val isPlaying: Boolean) : Input
     data class SeekTo(val positionMs: Long) : Input
     data class PositionUpdated(val positionMs: Long) : Input
     data class LyricsLoadIntent(val track: TrackInfo) : Input

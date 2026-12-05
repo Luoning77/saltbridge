@@ -1,6 +1,6 @@
 # SaltBridge HTTP 协议 v1.0
 
-本文根据 26.1.1 当前实现整理。所有时间、时长、位置均以毫秒表示；JSON 使用 UTF-8。可选字段没有值时通常为 `null`。客户端应忽略未知字段。
+本文根据当前实现整理。所有时间、时长、位置均以毫秒表示；JSON 使用 UTF-8。可选字段没有值时通常为 `null`。客户端应忽略未知字段。
 
 ## 连接与认证
 
@@ -66,12 +66,14 @@
 | 字段 | 语义 |
 | --- | --- |
 | state | `unknown/stopped/buffering/playing/paused/ended` |
-| isPlaying | true、false 或 null（尚未收到事件） |
+| isPlaying | true、false 或 null（尚未收到事件，且无法主动查询） |
 | position | `reportedMs`、`reportedAtMs` 可为 null；`source` 为 `none/event` |
 | activity | 观察到的位置活动：`unknown/advancing/stationary`，不等于播放状态 |
 | activityUpdatedAtMs | 活动采样时间，可为 null |
 | animation | `mode` 为 `confirmed/inferred/disabled`；`reason` 说明原因；`maxMs` 限制外推时间 |
 | lastEventAtMs | 最近宿主事件时间，可为 null |
+
+插件启用后会在后台主动查询一次播放状态（`Playback.isPlaying()`，需要宿主 SPW ≥ 1.20.0），补上宿主不会重放的回调。查询只填尚未观察到的值，不会覆盖之后收到的回调结论；更早的宿主上该字段仍要等回调才有值。
 
 `animation.reason` 包括 `is_playing/progress_inferred/paused/buffering/ended/stopped/not_advancing/stale_position/no_position`。
 

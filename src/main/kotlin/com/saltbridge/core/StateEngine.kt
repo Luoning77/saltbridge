@@ -50,6 +50,7 @@ class StateEngine(
         when (input) {
             is Input.HostStateChanged -> onHostStateChanged(input.state)
             is Input.IsPlayingChanged -> onIsPlayingChanged(input.isPlaying)
+            is Input.IsPlayingSeeded -> onIsPlayingSeeded(input.isPlaying)
             is Input.SeekTo -> onSeekTo(input.positionMs)
             is Input.PositionUpdated -> onPositionUpdated(input.positionMs)
             is Input.LyricsLoadIntent -> onLyricsLoadIntent(input.track)
@@ -77,11 +78,27 @@ class StateEngine(
 
     fun onIsPlayingChanged(isPlaying: Boolean) {
         synchronized(lock) {
-            this.isPlaying = isPlaying
-            lastEventAtMs = clock.nowMs()
-            if (!isPlaying) activity.reset()
-            bump()
+            applyIsPlaying(isPlaying, onlyIfUnknown = false)
         }
+    }
+
+    /**
+     * 启用时的主动查询可能晚于回调到达，查询结果也可能在得到后立刻过期；
+     * 因此只填还没观察到的初始值，绝不覆盖回调给出的结论。
+     */
+    fun onIsPlayingSeeded(isPlaying: Boolean) {
+        synchronized(lock) {
+            applyIsPlaying(isPlaying, onlyIfUnknown = true)
+        }
+    }
+
+    /** 调用方必须持有 [lock]。 */
+    private fun applyIsPlaying(isPlaying: Boolean, onlyIfUnknown: Boolean) {
+        if (onlyIfUnknown && this.isPlaying != null) return
+        this.isPlaying = isPlaying
+        lastEventAtMs = clock.nowMs()
+        if (!isPlaying) activity.reset()
+        bump()
     }
 
     fun onPositionUpdated(positionMs: Long) {

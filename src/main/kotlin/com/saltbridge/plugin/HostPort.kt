@@ -36,6 +36,12 @@ interface HostPort {
     /** 同步权限查询；实现方负责缓存，HTTP 线程不应频繁打宿主。 */
     fun isLibraryReadGranted(): Boolean
 
+    /**
+     * 主动查询当前播放状态，用于补上宿主不会在启用时重放的回调。
+     * 默认返回 null 表示宿主不支持；只能在轮询线程调用。
+     */
+    fun currentIsPlaying(): Boolean? = null
+
     /** 继续播放；异常直接抛给调用方处理。 */
     fun play()
 
@@ -81,6 +87,11 @@ class WorkshopHostPort : HostPort {
     override fun isLibraryReadGranted(): Boolean = runCatching {
         WorkshopApi.manager.isPermissionGranted(PluginPermission.LIBRARY_READ)
     }.getOrDefault(false)
+
+    // 宿主低于 1.20.0 没有这个方法，调用会抛 AbstractMethodError，按“不支持”处理
+    override fun currentIsPlaying(): Boolean? = runCatching {
+        WorkshopApi.playback.isPlaying()
+    }.getOrNull()
 
     override fun play() {
         WorkshopApi.playback.play()

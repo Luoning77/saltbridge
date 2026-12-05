@@ -35,11 +35,14 @@ class BridgeCoreTest {
         @Volatile var denied: Boolean = false,
         @Volatile var coverBytes: ByteArray? = null,
         @Volatile var libraryRead: Boolean = true,
+        @Volatile var playing: Boolean? = null,
     ) : HostPort {
         val calls = mutableListOf<String>()
 
         override fun poll(): PollOutcome =
             if (denied) PollOutcome.PermissionDenied else PollOutcome.Available(track)
+
+        override fun currentIsPlaying(): Boolean? = playing
 
         override fun lyricsLines(): List<LyricLine> = lyrics
 
@@ -101,6 +104,17 @@ class BridgeCoreTest {
         try {
             assertTrue(awaitUntil { core.snapshot()?.trackStatus == TrackStatus.AVAILABLE })
             assertEquals("t-1", core.snapshot()?.track?.id)
+        } finally {
+            core.stop()
+        }
+    }
+
+    @Test
+    fun `startup probes host isPlaying`() {
+        val core = core(FakePort(playing = true), pollIntervalMs = 1_000)
+        core.start()
+        try {
+            assertTrue(awaitUntil { core.snapshot()?.playback?.isPlaying == true })
         } finally {
             core.stop()
         }

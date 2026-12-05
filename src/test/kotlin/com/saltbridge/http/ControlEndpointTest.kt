@@ -41,7 +41,7 @@ class ControlEndpointTest {
         override fun pluginVersion(): String = "0.1.0"
         override fun hostVersion(): String = "1.19.2"
         override fun hostChannel(): String = "Steam"
-        override fun compiledApiVersion(): String = "0.1.0-dev23"
+        override fun compiledApiVersion(): String = "0.1.0-dev25"
         override fun snapshot(): Snapshot? = null
         override fun lyrics(): LyricsRead? = null
         override fun libraryReadGranted(): Boolean = true

@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Moriafly/spw-workshop-api
-          ref: 0.1.0-dev23
+          ref: 0.1.0-dev25
           path: spw-workshop-api
 
       - name: Checkout saltbridge
@@ -45,23 +45,27 @@ jobs:
         working-directory: spw-workshop-api
         run: ./gradlew publishToMavenLocal
 
-      - name: Get version
+      # 版本号由构建生成（YY.MM.GitHash），CI 只读取生成结果，不自己计算
+      - name: Generate version
+        run: ./gradlew generateVersionFile
+
+      - name: Read and validate version
         id: version
         run: |
           version="$(sed -n 's/^version=//p' version.properties | tr -d '\r')"
-          if ! [[ "$version" =~ ^[0-9]{2}\.[1-9][0-9]*\.[1-9][0-9]*$ ]]; then
-            echo "Invalid release version: expected v26.1.1 (year.major.build)"
+          if ! [[ "$version" =~ ^[0-9]{2}\.[0-9]{2}\.[0-9a-f]{7}$ ]]; then
+            echo "Invalid version in version.properties: $version (expected YY.MM.GitHash)"
             exit 1
           fi
           tag="${GITHUB_REF#refs/tags/}"
-          if [[ "${tag#v}" != "$version" ]]; then
-            echo "Release tag must match version.properties ($version)"
+          if [[ "$tag" != "v$version" ]]; then
+            echo "Release tag $tag must equal v$version"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build
-        run: ./gradlew test plugin
+        run: ./gradlew test plugin verifyVersionConsistency
 
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
